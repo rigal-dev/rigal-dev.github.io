@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Richard Galt — Design &amp; Research</title>
+  <meta name="description" content="Richard Galt — Design & Research at Google DeepMind. Experience across product design, UX research, strategy, and human–AI interaction." />
+  <style>
+    :root {
+      --paper: #f7f4ed;
+      --ink: #1d1b18;
+      --ink-2: #59534b;
+      --ink-3: #8c857a;
+      --rule: rgba(29, 27, 24, 0.10);
+      --rule-strong: rgba(29, 27, 24, 0.22);
+      --accent: #c2492b;
+      --accent-wash: rgba(194, 73, 43, 0.085);
+      --accent-select: rgba(194, 73, 43, 0.15);
+
+      /* Curated editorial serif + crisp utilitarian grotesque + tabular mono */
+      --serif: "Iowan Old Style", "Charter", "Palatino Linotype", "Book Antiqua", "Noto Serif", Georgia, serif;
+      --sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --mono: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--accent-select);
+      color: var(--ink);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+
+    /* Warm archival paper texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    }
+
+    .serif {
+      font-family: var(--serif);
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 668px;
+      margin: 0 auto;
+      padding: clamp(28px, 6vh, 64px) 24px 84px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Subtle load settle */
+    .reveal {
+      opacity: 0;
+      transform: translateY(6px);
+      animation: settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .reveal-2 { animation-delay: 0.06s; }
+    .reveal-3 { animation-delay: 0.12s; }
+    .reveal-4 { animation-delay: 0.18s; }
+    .reveal-5 { animation-delay: 0.24s; }
+
+    @keyframes settle {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; animation: none; }
+    }
+
+    /* ── Header & Living ASCII Portrait Hero ────────────── */
+    header {
+      margin-bottom: 56px;
+    }
+
+    .hero-portrait {
+      margin: 0 auto 30px;
+      width: min(245px, 68%);
+      display: flex;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .hero-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .identity {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .location {
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      font-family: var(--serif);
+      font-size: clamp(1.15rem, 2.6vw, 1.3rem);
+      line-height: 1.56;
+      letter-spacing: -0.01em;
+      font-weight: 400;
+      max-width: 44ch;
+    }
+
+    .intro-muted {
+      color: var(--ink-2);
+    }
+
+    .intro em {
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    .links-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+    }
+
+    .text-link {
+      color: var(--ink-2);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      transition: color 0.16s ease, text-decoration-color 0.16s ease;
+    }
+
+    .text-link:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .arrow {
+      display: inline-block;
+      font-size: 0.75em;
+      margin-left: 2px;
+      opacity: 0.65;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .text-link:hover .arrow {
+      transform: translate(1.5px, -1.5px);
+      opacity: 1;
+    }
+
+    /* ── Sections ───────────────────────────────────────── */
+    section {
+      margin-top: 60px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .section-readout {
+      font-size: 0.75rem;
+      color: var(--ink-3);
+      transition: color 0.18s ease;
+    }
+
+    .section-readout.is-lit {
+      color: var(--accent);
+    }
+
+    /* ── Sculptural Career Arc Timeline ─────────────────── */
+    .arc-wrap {
+      margin: 4px 0 24px;
+    }
+
+    .arc-svg {
+      display: block;
+      width: 100%;
+      height: 102px;
+      overflow: visible;
+    }
+
+    .arc-group {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+
+    .arc-path {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, fill 0.2s ease;
+    }
+
+    /* ── Experience & Education Ledger ──────────────────── */
+    .ledger {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .exp-row,
+    .edu-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 38px;
+      gap: 14px;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+      transition: opacity 0.22s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease;
+    }
+
+    .exp-row::before,
+    .exp-row::after,
+    .edu-row::before,
+    .edu-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1.4px;
+      background: var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 2;
+    }
+
+    .exp-row::before,
+    .edu-row::before {
+      top: -1px;
+    }
+
+    .exp-row::after,
+    .edu-row::after {
+      bottom: -1px;
+    }
+
+    .edu-row {
+      margin: 0 -8px;
+      padding: 8px 8px;
+      background: rgba(29, 27, 24, 0.025);
+    }
+
+    .edu-row::before,
+    .edu-row::after {
+      left: 8px;
+      right: 8px;
+    }
+
+    .exp-row:hover::before,
+    .exp-row:hover::after,
+    .exp-row.is-linked::before,
+    .exp-row.is-linked::after,
+    .edu-row:hover::before,
+    .edu-row:hover::after,
+    .edu-row.is-linked::before,
+    .edu-row.is-linked::after {
+      opacity: 0.62;
+    }
+
+    @media (hover: hover) {
+      .ledger:hover .exp-row,
+      .ledger:hover .edu-row {
+        opacity: 0.36;
+      }
+      .ledger:hover .exp-row:hover,
+      .ledger:hover .edu-row:hover,
+      .ledger .exp-row.is-linked,
+      .ledger .edu-row.is-linked {
+        opacity: 1;
+      }
+    }
+
+    .exp-row.is-dimmed,
+    .edu-row.is-dimmed {
+      opacity: 0.36;
+    }
+
+    .exp-dates {
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .exp-main {
+      min-width: 0;
+    }
+
+    .exp-org-line {
+      display: flex;
+      align-items: baseline;
+      gap: 2px 9px;
+      line-height: 1.38;
+      flex-wrap: wrap;
+    }
+
+    .exp-org {
+      font-family: var(--serif);
+      font-size: 0.94rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      transition: color 0.16s ease;
+    }
+
+    .edu-row .exp-org {
+      font-style: italic;
+      color: var(--ink-2);
+    }
+
+    .exp-row:hover .exp-org,
+    .exp-row.is-linked .exp-org,
+    .edu-row:hover .exp-org,
+    .edu-row.is-linked .exp-org {
+      color: var(--accent);
+    }
+
+    .exp-role {
+      font-size: 0.8125rem;
+      color: var(--ink-2);
+    }
+
+    .edu-row .exp-role {
+      color: var(--ink-3);
+    }
+
+    .exp-dur {
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .edu-tag {
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      opacity: 0.75;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ── Clients Index ──────────────────────────────────── */
+    .clients-grid {
+      list-style: none;
+      margin: 0;
+      padding: 18px 0 16px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 22px;
+    }
+
+    .client-item {
+      font-size: 0.875rem;
+      color: var(--ink-2);
+      cursor: default;
+      transition: color 0.16s ease, opacity 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .client-item:hover,
+    .client-item.is-lit {
+      color: var(--accent);
+    }
+
+    .client-item.is-dimmed {
+      opacity: 0.26;
+    }
+
+    /* ── Quiet Appendix: Publications & Side Projects ───── */
+    .quiet-section {
+      margin-top: 52px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .quiet-group + .quiet-group {
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .quiet-label {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .pub-item + .pub-item {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .pub-title {
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .pub-authors {
+      font-size: 0.82rem;
+      color: var(--ink-2);
+      margin: 3px 0 0;
+      line-height: 1.5;
+    }
+
+    .pub-meta {
+      margin: 6px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pub-flag {
+      color: var(--accent);
+    }
+
+    .experiments-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .experiment-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 16px;
+      padding: 8px 0;
+      font-size: 0.8125rem;
+      line-height: 1.38;
+      color: var(--ink-3);
+      flex-wrap: wrap;
+    }
+
+    .experiment-row:first-child {
+      padding-top: 2px;
+    }
+
+    .experiment-name {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: var(--ink-2);
+      margin-right: 8px;
+      transition: color 0.16s ease;
+    }
+
+    .experiment-name:hover {
+      color: var(--accent);
+    }
+
+    .experiment-links {
+      display: inline-flex;
+      gap: 12px;
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+
+    /* ── Footer ─────────────────────────────────────────── */
+    footer {
+      margin-top: 68px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--ink-3);
+    }
+
+    footer .links-row {
+      font-size: 0.8125rem;
+      gap: 16px;
+    }
+
+    /* ── Responsive ─────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .container {
+        padding: 40px 18px 56px;
+      }
+
+      header {
+        margin-bottom: 44px;
+      }
+
+      .exp-row,
+      .edu-row {
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 6px 12px;
+      }
+
+      .exp-dur,
+      .edu-tag {
+        display: none;
+      }
+
+      .clients-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 16px;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      body::before { display: none; }
+      .container { padding: 20px 0; }
+      .reveal { opacity: 1; transform: none; animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="reveal">
+      <figure class="hero-portrait" aria-label="Living ASCII art portrait of Richard Galt">
+        <canvas id="ascii-portrait" class="hero-canvas"></canvas>
+      </figure>
+
+      <div class="identity">
+        <h1>Richard Galt</h1>
+        <span class="location mono">London</span>
+      </div>
+
+      <p class="intro">
+        Design &amp; Research at Google DeepMind.
+        <span class="intro-muted">Fifteen-plus years across human–AI interaction, product design, UX research, and brand strategy—starting out in <em>fine art</em>.</span>
+      </p>
+
+      <nav class="links-row" aria-label="Primary links">
+        <a id="nav-linkedin" class="text-link" href="https://www.linkedin.com/in/richardgalt/" target="_blank" rel="noopener noreferrer">
+          LinkedIn<span class="arrow">↗</span>
+        </a>
+        <a id="nav-github" class="text-link" href="https://github.com/rigal-dev" target="_blank" rel="noopener noreferrer">
+          GitHub<span class="arrow">↗</span>
+        </a>
+        <a id="nav-email" class="text-link" href="mailto:rgalt8@gmail.com" title="rgalt8@gmail.com">
+          Email<span class="arrow">↗</span>
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Experience & Education + Abstract Mirrored Arcs -->
+      <section class="reveal reveal-2" aria-labelledby="exp-heading">
+        <div class="section-head">
+          <h2 id="exp-heading" class="section-label">Experience &amp; Education</h2>
+          <span id="exp-readout" class="section-readout mono" aria-live="polite"></span>
+        </div>
+
+        <div class="arc-wrap">
+          <svg id="career-arc" class="arc-svg" viewBox="0 0 620 102" role="img" aria-label="Abstract mirrored arc diagram of career experience above the horizon and education below"></svg>
+        </div>
+
+        <ul class="ledger" id="experience-list">
+          <li class="exp-row" data-role="deepmind">
+            <span class="exp-dates mono">2022 – Now</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Google DeepMind</span>
+                <span class="exp-role">UX Designer &amp; Researcher</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">4.4y</span>
+          </li>
+
+          <li class="edu-row" data-edu="oxford">
+            <span class="exp-dates mono">2021</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Saïd Business School, Oxford</span>
+                <span class="exp-role">Oxford AI Programme</span>
+              </div>
+            </div>
+            <span class="edu-tag mono">Edu</span>
+          </li>
+
+          <li class="exp-row" data-role="bcgdv">
+            <span class="exp-dates mono">2019 – 22</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">BCG Digital Ventures</span>
+                <span class="exp-role">Design Lead</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">3.3y</span>
+          </li>
+
+          <li class="exp-row" data-role="sapient">
+            <span class="exp-dates mono">2015 – 19</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Publicis.Sapient</span>
+                <span class="exp-role">Experience Design Manager</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">3.8y</span>
+          </li>
+
+          <li class="exp-row" data-role="vccp">
+            <span class="exp-dates mono">2015</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">VCCP Media</span>
+                <span class="exp-role">UX Architect (freelance)</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">4m</span>
+          </li>
+
+          <li class="exp-row" data-role="head">
+            <span class="exp-dates mono">2014 – 15</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Head London</span>
+                <span class="exp-role">UX Architect (freelance)</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">10m</span>
+          </li>
+
+          <li class="edu-row" data-edu="scrum">
+            <span class="exp-dates mono">2014</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Scrum Alliance</span>
+                <span class="exp-role">Certified Scrum Master</span>
+              </div>
+            </div>
+            <span class="edu-tag mono">Edu</span>
+          </li>
+
+          <li class="exp-row" data-role="dare">
+            <span class="exp-dates mono">2013 – 14</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Dare</span>
+                <span class="exp-role">UX Strategist</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">1.0y</span>
+          </li>
+
+          <li class="exp-row" data-role="spinach">
+            <span class="exp-dates mono">2011 – 13</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Spinach</span>
+                <span class="exp-role">Qualitative Research Manager</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">1.9y</span>
+          </li>
+
+          <li class="exp-row" data-role="leo">
+            <span class="exp-dates mono">2010 – 11</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Leo Burnett</span>
+                <span class="exp-role">Marketing Strategist</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">2.0y</span>
+          </li>
+
+          <li class="edu-row" data-edu="bucks">
+            <span class="exp-dates mono">2009 – 10</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Bucks New University</span>
+                <span class="exp-role">Masters, Strategic &amp; Creative Marketing</span>
+              </div>
+            </div>
+            <span class="edu-tag mono">Edu</span>
+          </li>
+
+          <li class="exp-row" data-role="jet">
+            <span class="exp-dates mono">2007 – 08</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">JET Programme</span>
+                <span class="exp-role">Assistant Language Teacher · Miyagi, Japan · Ages 2–15</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">1.1y</span>
+          </li>
+
+          <li class="exp-row" data-role="londonlite">
+            <span class="exp-dates mono">2006 – 07</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">London Lite Newspaper</span>
+                <span class="exp-role">Area Manager</span>
+              </div>
+            </div>
+            <span class="exp-dur mono">1.6y</span>
+          </li>
+
+          <li class="edu-row" data-edu="camberwell">
+            <span class="exp-dates mono">2004 – 07</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Camberwell College, UAL</span>
+                <span class="exp-role">BA (Hons) 2:1, Fine Art: Painting</span>
+              </div>
+            </div>
+            <span class="edu-tag mono">Edu</span>
+          </li>
+
+          <li class="edu-row" data-edu="florence">
+            <span class="exp-dates mono">2003 – 04</span>
+            <div class="exp-main">
+              <div class="exp-org-line">
+                <span class="exp-org">Arte Sotto un Tetto, Florence</span>
+                <span class="exp-role">Art Foundation</span>
+              </div>
+            </div>
+            <span class="edu-tag mono">Edu</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Selected Clients -->
+      <section class="reveal reveal-3" aria-labelledby="clients-heading">
+        <div class="section-head">
+          <h2 id="clients-heading" class="section-label">Selected clients</h2>
+          <span id="client-readout" class="section-readout mono">36 organisations</span>
+        </div>
+
+        <ul class="clients-grid" id="clients-list"></ul>
+      </section>
+
+      <!-- Quiet Appendix: Publications & Side Projects -->
+      <section class="quiet-section reveal reveal-5" aria-label="Publications and side projects">
+        <div class="quiet-group">
+          <h2 class="quiet-label">Selected publications</h2>
+
+          <div class="pub-item">
+            <p class="pub-title">Fabula: Building a Narrative Storytelling Sidekick with the Writers' Community</p>
+            <p class="pub-authors">P. Mirowski, B. Wedin, R. K. Amplayo, R. Galt, D. Williams, R. Qadri, et al.</p>
+            <div class="pub-meta">
+              <span class="mono">2026 · Google DeepMind</span>
+              <a class="text-link" href="https://arxiv.org/abs/2606.14411" target="_blank" rel="noopener noreferrer">arXiv<span class="arrow">↗</span></a>
+              <a class="text-link" href="https://arxiv.org/html/2606.14411v1" target="_blank" rel="noopener noreferrer">HTML<span class="arrow">↗</span></a>
+            </div>
+          </div>
+
+          <div class="pub-item">
+            <p class="pub-title">Proactive Agents for Multi-Turn Text-to-Image Generation Under Uncertainty</p>
+            <p class="pub-authors">M. Hahn, W. Zeng, N. Kannen, R. Galt, K. Badola, B. Kim, Z. Wang</p>
+            <div class="pub-meta">
+              <span class="mono"><span class="pub-flag">Co-presented at ICML 2025</span> · Google DeepMind</span>
+              <a class="text-link" href="https://deepmind.google/research/publications/121578/" target="_blank" rel="noopener noreferrer">Paper<span class="arrow">↗</span></a>
+              <a class="text-link" href="https://arxiv.org/abs/2412.06771" target="_blank" rel="noopener noreferrer">arXiv<span class="arrow">↗</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiet-group">
+          <h2 class="quiet-label">Side experiments</h2>
+          <ul class="experiments-list">
+            <li class="experiment-row">
+              <span>
+                <a class="experiment-name" href="https://rigal-dev.github.io/Ember/" target="_blank" rel="noopener noreferrer">Ember</a>
+                Global wildfire spread morphology (2002–2025)
+              </span>
+              <span class="experiment-links mono">
+                <a class="text-link" href="https://rigal-dev.github.io/Ember/" target="_blank" rel="noopener noreferrer">Live<span class="arrow">↗</span></a>
+                <a class="text-link" href="https://github.com/rigal-dev/Ember" target="_blank" rel="noopener noreferrer">Code<span class="arrow">↗</span></a>
+              </span>
+            </li>
+            <li class="experiment-row">
+              <span>
+                <a class="experiment-name" href="https://rigal-dev.github.io/Deluge/" target="_blank" rel="noopener noreferrer">Deluge</a>
+                Global flood footprints (1985–2019)
+              </span>
+              <span class="experiment-links mono">
+                <a class="text-link" href="https://rigal-dev.github.io/Deluge/" target="_blank" rel="noopener noreferrer">Live<span class="arrow">↗</span></a>
+                <a class="text-link" href="https://github.com/rigal-dev/Deluge" target="_blank" rel="noopener noreferrer">Code<span class="arrow">↗</span></a>
+              </span>
+            </li>
+            <li class="experiment-row">
+              <span>
+                <a class="experiment-name" href="https://rigal-dev.github.io/Vortex/" target="_blank" rel="noopener noreferrer">Vortex</a>
+                Global tropical cyclone tracks (1980–present)
+              </span>
+              <span class="experiment-links mono">
+                <a class="text-link" href="https://rigal-dev.github.io/Vortex/" target="_blank" rel="noopener noreferrer">Live<span class="arrow">↗</span></a>
+                <a class="text-link" href="https://github.com/rigal-dev/Vortex" target="_blank" rel="noopener noreferrer">Code<span class="arrow">↗</span></a>
+              </span>
+            </li>
+            <li class="experiment-row">
+              <span>
+                <a class="experiment-name" href="https://rigal-dev.github.io/axis/" target="_blank" rel="noopener noreferrer">AXIS</a>
+                Open web font mapper &amp; OTF/WOFF2 exporter
+              </span>
+              <span class="experiment-links mono">
+                <a class="text-link" href="https://rigal-dev.github.io/axis/" target="_blank" rel="noopener noreferrer">Live<span class="arrow">↗</span></a>
+                <a class="text-link" href="https://github.com/rigal-dev/axis" target="_blank" rel="noopener noreferrer">Code<span class="arrow">↗</span></a>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="reveal reveal-5">
+      <span class="serif">Richard Galt</span>
+      <div class="links-row">
+        <a class="text-link" href="https://www.linkedin.com/in/richardgalt/" target="_blank" rel="noopener noreferrer">
+          LinkedIn<span class="arrow">↗</span>
+        </a>
+        <a class="text-link" href="https://github.com/rigal-dev" target="_blank" rel="noopener noreferrer">
+          GitHub<span class="arrow">↗</span>
+        </a>
+        <a class="text-link" href="mailto:rgalt8@gmail.com">
+          rgalt8@gmail.com
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ROLES = [
+        { id: "londonlite", label: "London Lite Newspaper", start: 2006.00, end: 2007.58, current: false },
+        { id: "jet",        label: "JET Programme, Japan",  start: 2007.58, end: 2008.67, current: false },
+        { id: "leo",        label: "Leo Burnett",           start: 2010.00, end: 2011.95, current: false },
+        { id: "spinach",    label: "Spinach",               start: 2011.95, end: 2013.78, current: false },
+        { id: "dare",       label: "Dare",                  start: 2013.78, end: 2014.72, current: false },
+        { id: "head",       label: "Head London",           start: 2014.72, end: 2015.45, current: false },
+        { id: "vccp",       label: "VCCP Media",            start: 2015.45, end: 2015.72, current: false },
+        { id: "sapient",    label: "Publicis.Sapient",      start: 2015.72, end: 2019.38, current: false },
+        { id: "bcgdv",      label: "BCG Digital Ventures",  start: 2019.38, end: 2022.58, current: false },
+        { id: "deepmind",   label: "Google DeepMind",       start: 2022.58, end: 2026.96, current: true  }
+      ];
+
+      const EDUCATION = [
+        { id: "florence",   label: "Arte Sotto un Tetto, Florence", start: 2003.58, end: 2004.58 },
+        { id: "camberwell", label: "Camberwell College, UAL",       start: 2004.58, end: 2007.58 },
+        { id: "bucks",      label: "Bucks New University",          start: 2008.67, end: 2010.00 },
+        { id: "scrum",      label: "Scrum Alliance",                start: 2014.15, end: 2014.65 },
+        { id: "oxford",     label: "Saïd Business School, Oxford",  start: 2021.20, end: 2021.85 }
+      ];
+
+      const CLIENTS = [
+        { name: "Google",                       roles: ["spinach"],  context: "Spinach · 2011–13" },
+        { name: "National Grid",                roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
+        { name: "McLaren Applied Technologies", roles: ["head"],     context: "Head London · 2014–15" },
+        { name: "Mobilize / Renault",           roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
+        { name: "HSBC",                         roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
+        { name: "Barclays",                     roles: ["dare"],     context: "Dare · 2013–14" },
+        { name: "NatWest",                      roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
+        { name: "Halifax Bank",                 roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Hargreaves Lansdowne",         roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
+        { name: "British Gas",                  roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
+        { name: "Unilever",                     roles: ["sapient", "spinach"], context: "Spinach & Publicis.Sapient" },
+        { name: "Dove",                         roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
+        { name: "GSK",                          roles: ["spinach"],  context: "Spinach · 2011–13" },
+        { name: "Carrefour",                    roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
+        { name: "Tesco",                        roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "O2",                           roles: ["vccp"],     context: "VCCP Media · 2015" },
+        { name: "EE",                           roles: ["dare"],     context: "Dare · 2013–14" },
+        { name: "giffgaff",                     roles: ["spinach"],  context: "Spinach · 2011–13" },
+        { name: "CompareTheMarket.com",         roles: ["vccp"],     context: "VCCP Media · 2015" },
+        { name: "Cancer Research UK",           roles: ["dare"],     context: "Dare · 2013–14" },
+        { name: "British Film Institute",       roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Research In Motion",           roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Research Machines (RM)",       roles: ["head"],     context: "Head London · 2014–15" },
+        { name: "AB InBev",                     roles: ["spinach"],  context: "Spinach · 2011–13" },
+        { name: "SAB Miller",                   roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Bacardi",                      roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Lindt",                        roles: ["leo"],      context: "Leo Burnett · 2010–11" },
+        { name: "Isomorphic Labs",              roles: ["deepmind"], context: "Google DeepMind" },
+        { name: "Vision Express",               roles: ["dare"],     context: "Dare · 2013–14" },
+        { name: "Debenhams",                    roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
+        { name: "Carnival",                     roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
+        { name: "Miral",                        roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
+        { name: "Qatari Diar",                  roles: ["vccp"],     context: "VCCP Media · 2015" },
+        { name: "Akwa / Aksal",                 roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
+        { name: "WeBuyAnyCar",                  roles: ["spinach"],  context: "Spinach · 2011–13" },
+        { name: "Chime",                        roles: ["vccp"],     context: "VCCP Media · 2015" }
+      ];
+
+      const svg = document.getElementById("career-arc");
+      const expReadout = document.getElementById("exp-readout");
+      const clientReadout = document.getElementById("client-readout");
+      const clientsList = document.getElementById("clients-list");
+      const expRows = Array.from(document.querySelectorAll(".exp-row[data-role]"));
+      const eduRows = Array.from(document.querySelectorAll(".edu-row[data-edu]"));
+
+      const defaultClientReadout = `${CLIENTS.length} organisations`;
+
+      let active = null; // { kind: "role" | "edu", id: string }
+
+      // Render clients index
+      const clientNodes = CLIENTS.map((c) => {
+        const li = document.createElement("li");
+        li.className = "client-item";
+        li.textContent = c.name;
+        li.title = `${c.name} (${c.context})`;
+        li.addEventListener("mouseenter", () => {
+          clientReadout.textContent = `${c.name} · ${c.context}`;
+          clientReadout.classList.add("is-lit");
+          highlightItem("role", c.roles[0], "client");
+        });
+        li.addEventListener("mouseleave", () => {
+          clientReadout.textContent = defaultClientReadout;
+          clientReadout.classList.remove("is-lit");
+          highlightItem(null, null, "client");
+        });
+        clientsList.appendChild(li);
+        return { node: li, data: c };
+      });
+
+      function el(tag, attrs) {
+        const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        return n;
+      }
+
+      const MIN_Y = 2003.50;
+      const MAX_Y = 2026.96;
+      const H = 102;
+      const PAD = 4;
+      const BASE_Y = 60;
+
+      let arcNodes = [];
+
+      function buildArcs() {
+        const rect = svg.getBoundingClientRect();
+        const W = Math.max(260, Math.round(rect.width || 620));
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML = "";
+        arcNodes = [];
+
+        const xFor = (yr) => PAD + ((yr - MIN_Y) / (MAX_Y - MIN_Y)) * (W - PAD * 2);
+
+        // Single pure, notch-free horizon line dividing Work (above) & Education (below)
+        svg.appendChild(el("line", {
+          x1: PAD, y1: BASE_Y, x2: W - PAD, y2: BASE_Y,
+          stroke: "var(--rule-strong)", "stroke-width": 1
+        }));
+
+        const allArcs = [
+          ...EDUCATION.map((e, i) => ({ ...e, kind: "edu", order: i, total: EDUCATION.length })),
+          ...ROLES.map((r, i) => ({ ...r, kind: "role", order: i, total: ROLES.length }))
+        ];
+
+        allArcs.forEach((item) => {
+          const isTop = item.kind === "role";
+
+          const x1 = xFor(item.start);
+          const x2 = xFor(item.end);
+          const dx = Math.max(6, x2 - x1);
+          const rx = dx / 2;
+          const ry = isTop
+            ? Math.min(50, Math.max(8, dx * 0.48))
+            : Math.min(34, Math.max(8, dx * 0.52));
+
+          // sweep = 1 curves upward (above horizon); sweep = 0 curves downward (below horizon)
+          const sweep = isTop ? 1 : 0;
+          const d = `M ${x1.toFixed(2)} ${BASE_Y} A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 0 ${sweep} ${x2.toFixed(2)} ${BASE_Y}`;
+          const closedD = `${d} Z`;
+
+          const restStroke = "var(--ink)";
+          const restOpacity = 0.34;
+          const restWidth = 1.05;
+
+          const g = el("g", { class: "arc-group", opacity: 1 });
+
+          const fillPath = el("path", {
+            class: "arc-path",
+            d: closedD,
+            fill: "transparent",
+            stroke: "none"
+          });
+
+          const strokePath = el("path", {
+            class: "arc-path",
+            d,
+            fill: "none",
+            stroke: restStroke,
+            "stroke-opacity": restOpacity,
+            "stroke-width": restWidth
+          });
+
+          // Clean hit area above or below horizon
+          const hitH = Math.max(20, ry + 6);
+          const hitRect = el("rect", {
+            x: x1 - 3,
+            y: isTop ? BASE_Y - hitH : BASE_Y,
+            width: dx + 6,
+            height: hitH,
+            fill: "transparent"
+          });
+
+          g.appendChild(fillPath);
+          g.appendChild(strokePath);
+          g.appendChild(hitRect);
+
+          g.addEventListener("mouseenter", () => highlightItem(item.kind, item.id, "arc"));
+          g.addEventListener("mouseleave", () => {
+            if (active && active.kind === item.kind && active.id === item.id) {
+              highlightItem(null, null, "arc");
+            }
+          });
+          g.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (active && active.kind === item.kind && active.id === item.id) {
+              highlightItem(null, null, "arc");
+            } else {
+              highlightItem(item.kind, item.id, "arc");
+            }
+          });
+
+          svg.appendChild(g);
+          arcNodes.push({ item, g, fillPath, strokePath, restStroke, restOpacity, restWidth });
+        });
+
+        updateArcStyles();
+      }
+
+      function updateArcStyles() {
+        arcNodes.forEach(({ item, g, fillPath, strokePath, restStroke, restOpacity, restWidth }) => {
+          const isLit = Boolean(active && active.kind === item.kind && active.id === item.id);
+          const isMuted = Boolean(active && !isLit);
+
+          g.setAttribute("opacity", isMuted ? 0.18 : 1);
+          fillPath.setAttribute("fill", isLit ? "var(--accent-wash)" : "transparent");
+          strokePath.setAttribute("stroke", isLit ? "var(--accent)" : restStroke);
+          strokePath.setAttribute("stroke-opacity", isLit ? 0.62 : restOpacity);
+          strokePath.setAttribute("stroke-width", isLit ? 1.4 : restWidth);
+        });
+      }
+
+      function highlightItem(kind, id, source) {
+        active = kind && id ? { kind, id } : null;
+
+        const role = kind === "role" ? ROLES.find((r) => r.id === id) : null;
+        const edu = kind === "edu" ? EDUCATION.find((e) => e.id === id) : null;
+        const label = role ? role.label : edu ? edu.label : "";
+
+        expReadout.textContent = label;
+        expReadout.classList.toggle("is-lit", Boolean(label));
+
+        // Sync unified Experience & Education ledger
+        const fromLedger = source === "row" || source === "edu";
+        const hasActive = Boolean(kind && id);
+
+        expRows.forEach((row) => {
+          const match = kind === "role" && row.dataset.role === id;
+          row.classList.toggle("is-linked", !fromLedger && match);
+          row.classList.toggle("is-dimmed", !fromLedger && hasActive && !match);
+        });
+
+        eduRows.forEach((row) => {
+          const match = kind === "edu" && row.dataset.edu === id;
+          row.classList.toggle("is-linked", !fromLedger && match);
+          row.classList.toggle("is-dimmed", !fromLedger && hasActive && !match);
+        });
+
+        // Cross-highlight matching clients when hovering a role or top arch
+        if (source !== "client") {
+          const matchingCount = kind === "role"
+            ? clientNodes.filter((c) => c.data.roles.includes(id)).length
+            : 0;
+
+          clientNodes.forEach(({ node, data }) => {
+            const match = kind === "role" && data.roles.includes(id);
+            node.classList.toggle("is-lit", match);
+            node.classList.toggle("is-dimmed", matchingCount > 0 && !match);
+          });
+
+          if (matchingCount > 0 && role) {
+            clientReadout.textContent = `${matchingCount} client${matchingCount > 1 ? "s" : ""} · ${role.label}`;
+            clientReadout.classList.add("is-lit");
+          } else {
+            clientReadout.textContent = defaultClientReadout;
+            clientReadout.classList.remove("is-lit");
+          }
+        }
+
+        updateArcStyles();
+      }
+
+      // Reliable hover-out and click-to-clear guards
+      svg.addEventListener("mouseleave", () => {
+        if (active) highlightItem(null, null, "arc");
+      });
+      svg.addEventListener("click", () => {
+        if (active) highlightItem(null, null, "arc");
+      });
+
+      const expList = document.getElementById("experience-list");
+      expList.addEventListener("mouseleave", () => {
+        if (active) highlightItem(null, null, "row");
+      });
+      clientsList.addEventListener("mouseleave", () => {
+        if (active) {
+          clientReadout.textContent = defaultClientReadout;
+          clientReadout.classList.remove("is-lit");
+          highlightItem(null, null, "client");
+        }
+      });
+      document.addEventListener("click", () => {
+        if (active) {
+          clientReadout.textContent = defaultClientReadout;
+          clientReadout.classList.remove("is-lit");
+          highlightItem(null, null, "clear");
+        }
+      });
+
+      expRows.forEach((row) => {
+        row.addEventListener("mouseenter", () => highlightItem("role", row.dataset.role, "row"));
+        row.addEventListener("mouseleave", () => highlightItem(null, null, "row"));
+      });
+
+      eduRows.forEach((row) => {
+        row.addEventListener("mouseenter", () => highlightItem("edu", row.dataset.edu, "edu"));
+        row.addEventListener("mouseleave", () => highlightItem(null, null, "edu"));
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(buildArcs).observe(svg);
+      } else {
+        window.addEventListener("resize", buildArcs);
+      }
+
+      buildArcs();
+    })();
+
+    // ── Living ASCII Portrait Hero ───────────────────────────────────────────
+    (function () {
+      const canvas = document.getElementById("ascii-portrait");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const PORTRAIT = [
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999999999999999999999999999999999999999999999",
+        "99999999999999999999999999999999887767778899999999999999999999999999999999",
+        "99999999999999999999999999998665433334434556789999999999999999999999999999",
+        "99999999999999999999999997643333322233223334455789999999999999999999999999",
+        "99999999999999999999999753232222222222222222333346899999999999999999999999",
+        "99999999999999999999985322222211112112222222222333469999999999999999999999",
+        "99999999999999999999732222222111111111111222222222235899999999999999999999",
+        "99999999999999999996222222221111111111111111222223322479999999999999999999",
+        "99999999999999999962222221111111111111111111111222223247999999999999999999",
+        "99999999999999999722222111110101111111111111111111222324899999999999999999",
+        "99999999999999998322211110111111111101111111111111122232599999999999999999",
+        "99999999999999995222111111001111111100111111111111112222279999999999999999",
+        "99999999999999972222111011111110111111111111111111111222248999999999999999",
+        "99999999999999962212111111100000011111111111111111111222237999999999999999",
+        "99999999999999952222111111000000000011111111111011112222236999999999999999",
+        "99999999999999952222111000000000000011111100000111101222236999999999999999",
+        "99999999999999953221112444555443211111211223455555553222236999999999999999",
+        "99999999999999953211247777888877543111123467888887777522236999999999999999",
+        "99999999999999973212355433446787754100024567777554445542247999999999999999",
+        "99999999999866886423522567787788753334333588878877762353378865899999999999",
+        "99999999999532222547327865788568646522256568768875787447551225699999999999",
+        "99999999998552102105034323455467437301027447655543344316132125699999999999",
+        "99999999998431002205201222234565267011116724555432322125232023599999999999",
+        "99999999999532023212510112222221273011112731322222210152234123699999999999",
+        "99999999999841144221253000011012641100121463222121103521235225999999999999",
+        "99999999999972144221003543333454411101122155554344453122244238999999999999",
+        "99999999999996222321110012233233211001012223333332100222342279999999999999",
+        "99999999999999620221111100011232001011122222432110011122332799999999999999",
+        "99999999999999962222111100122431476355447841344211111122425999999999999999",
+        "99999999999999995222111111123201244455455531113321112222359999999999999999",
+        "99999999999999999832211111122122334454555433332222112222499999999999999999",
+        "99999999999999999952221111223333444355345554534433221232599999999999999999",
+        "99999999999999999972222212334444433222224334445543222223799999999999999999",
+        "99999999999999999994222222357644444543565555567743323325999999999999999999",
+        "99999999999999999998222312257434456555655544423663233338999999999999999999",
+        "99999999999999999999623323364221121110012222323464444269999999999999999999",
+        "99999999999999999999952333463223344455654554333344433489999999999999999999",
+        "99999999999999999999982323454333346677776554343354544599999999999999999999",
+        "99999999999999999999983244434432334455554333344455563599999999999999999999",
+        "99999999999999999999993135554432322233323322345666632699999999999999999999",
+        "99999999999999999999983122475433322333433332333685222599999999999999999999",
+        "99999999999999999889952222236653334435443434346632232489999999999999999999",
+        "99999999999998999889832222222356555556545635755333223269999999999999999999",
+        "99999999999988899989940122222233456777787666433333332279999999999999999999",
+        "99999999999899899998984321222333223456665443343332322699999999999999999999",
+        "99999999888888999999999987411223333333344444433333216999999999999999999999",
+        "99998888888888999998998999974112233456665443322222269999999999999999999999",
+        "88888888988899999999888999999742212234543322223567799999999999999999988899",
+        "88888888899889999999999888889998765443334456789999999999999999999999988988",
+        "88888888889889999999999998899999999999889999999999999889999999999999998888",
+        "88888888889888899999999999998889888889999888999999999999999999999999998888",
+        "88888888888888888989999999999999999999999999999999999999999898989988998888",
+        "87888888888888888889899999999999999999999999999988999999989998999888988888",
+        "88888898888998888888898988999998888888888988899999999998899898999989998888",
+        "77788888888888888888888888889889999999999999999989889889889889888988888898"
+      ];
+
+      // Weight-matched ASCII character pools so glyphs shimmer without distorting the face
+      const POOLS = [
+        [" "],
+        [".", "·", ",", "`", "'"],
+        [":", "-", "~", ";", "."],
+        ["-", "=", ":", "+", "/"],
+        ["=", "+", "!", "i", "r"],
+        ["+", "*", "x", "v", "c"],
+        ["*", "o", "a", "k", "h"],
+        ["#", "H", "X", "K", "N"],
+        ["%", "#", "M", "W", "B"],
+        ["@", "#", "%", "&", "W"]
+      ];
+
+      const ROWS = PORTRAIT.length;
+      const COLS = PORTRAIT[0].length;
+      const CELL_ASPECT = 1.62;
+
+      // Per-cell live state
+      const cells = [];
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const lvl = Number(PORTRAIT[y][x]);
+          if (lvl > 0) {
+            cells.push({
+              x,
+              y,
+              lvl,
+              idx: Math.floor(Math.random() * POOLS[lvl].length),
+              spark: 0,
+              jitter: (Math.random() - 0.5) * 0.12
+            });
+          }
+        }
+      }
+
+      let width = 245;
+      let height = 327;
+      let cellW = 3.31;
+      let cellH = 5.36;
+      let pointer = { x: -999, y: -999, active: false };
+      let visible = true;
+      let phase = 0;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function sizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(160, Math.round(rect.width || 245));
+        cellW = width / COLS;
+        cellH = cellW * CELL_ASPECT;
+        height = Math.ceil(ROWS * cellH);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const fontPx = Math.max(4.4, cellH * 0.94);
+        ctx.font = `400 ${fontPx.toFixed(2)}px "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace`;
+        draw();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          const ch = POOLS[c.lvl][c.idx];
+          const baseAlpha = 0.20 + (c.lvl / 9) * 0.72;
+          const alpha = Math.max(0.12, Math.min(0.95, baseAlpha + c.jitter));
+
+          if (c.spark > 0) {
+            // Brief warm vermilion character flicker
+            ctx.fillStyle = `rgba(194, 73, 43, ${Math.min(1, alpha * 0.95).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(29, 27, 24, ${alpha.toFixed(3)})`;
+          }
+
+          ctx.fillText(ch, (c.x + 0.5) * cellW, (c.y + 0.5) * cellH);
+        }
+      }
+
+      function tick() {
+        if (!visible || reducedMotion) return;
+        phase += 0.14;
+
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          if (c.spark > 0) c.spark--;
+
+          // Gentle slow diagonal drift wave across the character field
+          const wave = 0.5 + 0.5 * Math.sin(c.x * 0.11 + c.y * 0.08 - phase);
+          let flipChance = 0.028 + wave * 0.055;
+
+          // Subtle pointer stir within the same density pool
+          if (pointer.active) {
+            const dx = c.x - pointer.x;
+            const dy = c.y - pointer.y;
+            if (dx * dx + dy * dy < 52) {
+              flipChance = 0.34;
+            }
+          }
+
+          if (Math.random() < flipChance) {
+            const pool = POOLS[c.lvl];
+            c.idx = (c.idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+            c.jitter = (Math.random() - 0.5) * 0.14;
+            if (c.lvl >= 5 && Math.random() < 0.009) {
+              c.spark = 2 + Math.floor(Math.random() * 3);
+            }
+          }
+        }
+
+        draw();
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = (e.clientX - rect.left) / cellW;
+        pointer.y = (e.clientY - rect.top) / cellH;
+        pointer.active = true;
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        pointer.active = false;
+      });
+
+      if (typeof IntersectionObserver !== "undefined") {
+        new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+        }, { threshold: 0.05 }).observe(canvas);
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(sizeCanvas).observe(canvas.parentElement);
+      } else {
+        window.addEventListener("resize", sizeCanvas);
+      }
+
+      sizeCanvas();
+      if (!reducedMotion) {
+        setInterval(tick, 130);
+      }
+    })();
+  </script>
+</body>
+</html>
