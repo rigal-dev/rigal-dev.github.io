@@ -1184,10 +1184,18 @@
 
       function buildArcs() {
         const rect = svg.getBoundingClientRect();
-        svgW = Math.max(260, Math.round(rect.width || 620));
+        const nextW = Math.max(260, Math.round(rect.width || 620));
+        if (nextW === svgW && arcNodes.length) return;
+        svgW = nextW;
         svg.setAttribute("viewBox", `0 0 ${svgW} ${H}`);
         svg.innerHTML = "";
         arcNodes = [];
+
+        // Full-bleed transparent backdrop so touch taps anywhere in the SVG register reliably
+        svg.appendChild(el("rect", {
+          x: 0, y: 0, width: svgW, height: H,
+          fill: "transparent"
+        }));
 
         const xFor = (yr) => PAD + ((yr - MIN_Y) / (MAX_Y - MIN_Y)) * (svgW - PAD * 2);
 
@@ -1368,26 +1376,34 @@
       }
 
       function findSectorAtPoint(svgX, svgY) {
+        if (!vennNodes.length) return null;
         let best = null;
         let bestDist = Infinity;
         for (const n of vennNodes) {
           const dx = Math.abs(svgX - n.cx);
-          const dy = Math.abs(svgY - n.cy);
-          if (dx <= n.r + 14 && dy <= n.r + 22 && dx < bestDist) {
+          if (dx < bestDist) {
             bestDist = dx;
-            best = n.sector;
+            best = n;
           }
         }
-        return best;
+        return best && bestDist <= best.r + 28 ? best.sector : null;
       }
 
       function buildVenn() {
         if (!vennSvg) return;
         const rect = vennSvg.getBoundingClientRect();
-        vennW = Math.max(260, Math.round(rect.width || 620));
+        const nextW = Math.max(260, Math.round(rect.width || 620));
+        if (nextW === vennW && vennNodes.length) return;
+        vennW = nextW;
         vennSvg.setAttribute("viewBox", `0 0 ${vennW} ${VENN_H}`);
         vennSvg.innerHTML = "";
         vennNodes = [];
+
+        // Full-bleed transparent backdrop so touch taps anywhere in the strip register reliably
+        vennSvg.appendChild(el("rect", {
+          x: 0, y: 0, width: vennW, height: VENN_H,
+          fill: "transparent"
+        }));
 
         // Compute area-proportional radii and scale cleanly so circles never overlap on narrow screens
         const counts = SECTORS.map((s) => CLIENTS.filter((c) => c.sectors.includes(s.id)).length);
@@ -1434,11 +1450,13 @@
             "stroke-width": 1.05
           });
 
-          // Generous transparent hit circle for easy hover/tap
-          const hitCircle = el("circle", {
-            cx: cx.toFixed(2),
-            cy,
-            r: (r + 5).toFixed(2),
+          // Generous full-height column hit band for effortless hover & mobile tap
+          const bandW = r * 2 + gap;
+          const hitBand = el("rect", {
+            x: (cx - bandW / 2).toFixed(2),
+            y: 0,
+            width: bandW.toFixed(2),
+            height: VENN_H,
             fill: "transparent"
           });
 
@@ -1451,7 +1469,7 @@
           label.textContent = sector.label;
 
           g.appendChild(circle);
-          g.appendChild(hitCircle);
+          g.appendChild(hitBand);
           g.appendChild(label);
 
           g.addEventListener("pointerenter", (e) => {
@@ -1474,17 +1492,14 @@
       }
 
       if (vennSvg) {
-        vennSvg.addEventListener("pointerleave", (e) => {
-          if (e.pointerType !== "mouse" || pinned) return;
-          if (activeSectors.length) clearAll();
-        });
+        let vennTapStart = null;
+        let lastVennTouchTs = 0;
 
-        vennSvg.addEventListener("click", (e) => {
-          e.stopPropagation();
+        function handleVennTap(clientX, clientY) {
           const rect = vennSvg.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          const svgX = ((e.clientX - rect.left) / rect.width) * vennW;
-          const svgY = ((e.clientY - rect.top) / rect.height) * VENN_H;
+          const svgX = ((clientX - rect.left) / rect.width) * vennW;
+          const svgY = ((clientY - rect.top) / rect.height) * VENN_H;
           const hit = findSectorAtPoint(svgX, svgY);
 
           if (!hit) {
@@ -1500,21 +1515,43 @@
             pinnedSector = hit.id;
             highlightSector(hit.id);
           }
+        }
+
+        vennSvg.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          if (activeSectors.length) clearAll();
+        });
+
+        vennSvg.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse") return;
+          vennTapStart = { x: e.clientX, y: e.clientY };
+        }, { passive: true });
+
+        vennSvg.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "mouse" || !vennTapStart) return;
+          const moved = Math.hypot(e.clientX - vennTapStart.x, e.clientY - vennTapStart.y);
+          vennTapStart = null;
+          if (moved > 12) return;
+          lastVennTouchTs = Date.now();
+          handleVennTap(e.clientX, e.clientY);
+        }, { passive: true });
+
+        vennSvg.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (Date.now() - lastVennTouchTs < 450) return;
+          handleVennTap(e.clientX, e.clientY);
         });
       }
 
       // Graph: spatial tap/click + mouse hover-out
-      svg.addEventListener("pointerleave", (e) => {
-        if (e.pointerType !== "mouse" || pinned) return;
-        if (active) highlightItem(null, null, "arc");
-      });
+      let arcTapStart = null;
+      let lastArcTouchTs = 0;
 
-      svg.addEventListener("click", (e) => {
-        e.stopPropagation();
+      function handleArcTap(clientX, clientY) {
         const rect = svg.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const svgX = ((e.clientX - rect.left) / rect.width) * svgW;
-        const svgY = ((e.clientY - rect.top) / rect.height) * H;
+        const svgX = ((clientX - rect.left) / rect.width) * svgW;
+        const svgY = ((clientY - rect.top) / rect.height) * H;
         const hit = findArcAtPoint(svgX, svgY);
 
         if (!hit) {
@@ -1531,6 +1568,31 @@
           pinnedSector = null;
           highlightItem(hit.kind, hit.id, "arc");
         }
+      }
+
+      svg.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse" || pinned) return;
+        if (active) highlightItem(null, null, "arc");
+      });
+
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return;
+        arcTapStart = { x: e.clientX, y: e.clientY };
+      }, { passive: true });
+
+      svg.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "mouse" || !arcTapStart) return;
+        const moved = Math.hypot(e.clientX - arcTapStart.x, e.clientY - arcTapStart.y);
+        arcTapStart = null;
+        if (moved > 12) return;
+        lastArcTouchTs = Date.now();
+        handleArcTap(e.clientX, e.clientY);
+      }, { passive: true });
+
+      svg.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (Date.now() - lastArcTouchTs < 450) return;
+        handleArcTap(e.clientX, e.clientY);
       });
 
       // Ledger rows: desktop mouse hover + mobile/desktop tap toggle
