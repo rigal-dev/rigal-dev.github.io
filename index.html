@@ -417,7 +417,43 @@
       white-space: nowrap;
     }
 
-    /* ── Clients Index ──────────────────────────────────── */
+    /* ── Clients Index & Sector Venn ────────────────────── */
+    .venn-wrap {
+      margin: 4px 0 22px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .venn-svg {
+      display: block;
+      width: min(380px, 100%);
+      height: auto;
+      overflow: visible;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .venn-group {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+
+    .venn-circle {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, stroke-opacity 0.2s ease, fill 0.2s ease;
+    }
+
+    .venn-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      fill: var(--ink-3);
+      transition: fill 0.2s ease;
+      user-select: none;
+    }
+
     .clients-grid {
       list-style: none;
       margin: 0;
@@ -836,6 +872,10 @@
           <span id="client-readout" class="section-readout mono">36 organisations</span>
         </div>
 
+        <div class="venn-wrap">
+          <svg id="sector-venn" class="venn-svg" viewBox="0 0 380 112" role="img" aria-label="Sector Venn diagram grouping clients across Tech & Science, Finance, and Consumer"></svg>
+        </div>
+
         <ul class="clients-grid" id="clients-list"></ul>
       </section>
 
@@ -953,46 +993,53 @@
         { id: "oxford",     label: "Saïd Business School, Oxford",  start: 2021.20, end: 2021.85 }
       ];
 
+      const SECTORS = [
+        { id: "tech",     label: "Tech & Science", cx: 190, cy: 48, r: 30, lx: 190, ly: 10, anchor: "middle" },
+        { id: "finance",  label: "Finance",        cx: 165, cy: 78, r: 30, lx: 126, ly: 81, anchor: "end" },
+        { id: "consumer", label: "Consumer",       cx: 215, cy: 78, r: 30, lx: 254, ly: 81, anchor: "start" }
+      ];
+
       const CLIENTS = [
-        { name: "Google",                       roles: ["spinach"],  context: "Spinach · 2011–13" },
-        { name: "National Grid",                roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
-        { name: "McLaren Applied Technologies", roles: ["head"],     context: "Head London · 2014–15" },
-        { name: "Mobilize / Renault",           roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
-        { name: "HSBC",                         roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
-        { name: "Barclays",                     roles: ["dare"],     context: "Dare · 2013–14" },
-        { name: "NatWest",                      roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
-        { name: "Halifax Bank",                 roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Hargreaves Lansdowne",         roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
-        { name: "British Gas",                  roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
-        { name: "Unilever",                     roles: ["sapient", "spinach"], context: "Spinach & Publicis.Sapient" },
-        { name: "Dove",                         roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
-        { name: "GSK",                          roles: ["spinach"],  context: "Spinach · 2011–13" },
-        { name: "Carrefour",                    roles: ["sapient"],  context: "Publicis.Sapient · 2018–19" },
-        { name: "Tesco",                        roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "O2",                           roles: ["vccp"],     context: "VCCP Media · 2015" },
-        { name: "EE",                           roles: ["dare"],     context: "Dare · 2013–14" },
-        { name: "giffgaff",                     roles: ["spinach"],  context: "Spinach · 2011–13" },
-        { name: "CompareTheMarket.com",         roles: ["vccp"],     context: "VCCP Media · 2015" },
-        { name: "Cancer Research UK",           roles: ["dare"],     context: "Dare · 2013–14" },
-        { name: "British Film Institute",       roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Research In Motion",           roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Research Machines (RM)",       roles: ["head"],     context: "Head London · 2014–15" },
-        { name: "AB InBev",                     roles: ["spinach"],  context: "Spinach · 2011–13" },
-        { name: "SAB Miller",                   roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Bacardi",                      roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Lindt",                        roles: ["leo"],      context: "Leo Burnett · 2010–11" },
-        { name: "Isomorphic Labs",              roles: ["deepmind"], context: "Google DeepMind" },
-        { name: "Vision Express",               roles: ["dare"],     context: "Dare · 2013–14" },
-        { name: "Debenhams",                    roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
-        { name: "Carnival",                     roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
-        { name: "Miral",                        roles: ["sapient"],  context: "Publicis.Sapient · 2015–18" },
-        { name: "Qatari Diar",                  roles: ["vccp"],     context: "VCCP Media · 2015" },
-        { name: "Akwa / Aksal",                 roles: ["bcgdv"],    context: "BCG Digital Ventures · 2019–22" },
-        { name: "WeBuyAnyCar",                  roles: ["spinach"],  context: "Spinach · 2011–13" },
-        { name: "Chime",                        roles: ["vccp"],     context: "VCCP Media · 2015" }
+        { name: "Google",                       roles: ["spinach"],  sectors: ["tech"],                        context: "Spinach · 2011–13" },
+        { name: "National Grid",                roles: ["bcgdv"],    sectors: ["tech"],                        context: "BCG Digital Ventures · 2019–22" },
+        { name: "McLaren Applied Technologies", roles: ["head"],     sectors: ["tech"],                        context: "Head London · 2014–15" },
+        { name: "Mobilize / Renault",           roles: ["bcgdv"],    sectors: ["tech", "consumer"],            context: "BCG Digital Ventures · 2019–22" },
+        { name: "HSBC",                         roles: ["sapient"],  sectors: ["finance"],                     context: "Publicis.Sapient · 2018–19" },
+        { name: "Barclays",                     roles: ["dare"],     sectors: ["finance"],                     context: "Dare · 2013–14" },
+        { name: "NatWest",                      roles: ["sapient"],  sectors: ["finance"],                     context: "Publicis.Sapient · 2015–18" },
+        { name: "Halifax Bank",                 roles: ["leo"],      sectors: ["finance"],                     context: "Leo Burnett · 2010–11" },
+        { name: "Hargreaves Lansdowne",         roles: ["bcgdv"],    sectors: ["finance"],                     context: "BCG Digital Ventures · 2019–22" },
+        { name: "British Gas",                  roles: ["sapient"],  sectors: ["tech", "consumer"],            context: "Publicis.Sapient · 2018–19" },
+        { name: "Unilever",                     roles: ["sapient", "spinach"], sectors: ["consumer"],          context: "Spinach & Publicis.Sapient" },
+        { name: "Dove",                         roles: ["sapient"],  sectors: ["consumer"],                    context: "Publicis.Sapient · 2015–18" },
+        { name: "GSK",                          roles: ["spinach"],  sectors: ["tech", "consumer"],            context: "Spinach · 2011–13" },
+        { name: "Carrefour",                    roles: ["sapient"],  sectors: ["consumer"],                    context: "Publicis.Sapient · 2018–19" },
+        { name: "Tesco",                        roles: ["leo"],      sectors: ["consumer"],                    context: "Leo Burnett · 2010–11" },
+        { name: "O2",                           roles: ["vccp"],     sectors: ["tech", "consumer"],            context: "VCCP Media · 2015" },
+        { name: "EE",                           roles: ["dare"],     sectors: ["tech", "consumer"],            context: "Dare · 2013–14" },
+        { name: "giffgaff",                     roles: ["spinach"],  sectors: ["tech", "consumer"],            context: "Spinach · 2011–13" },
+        { name: "CompareTheMarket.com",         roles: ["vccp"],     sectors: ["finance", "tech", "consumer"], context: "VCCP Media · 2015" },
+        { name: "Cancer Research UK",           roles: ["dare"],     sectors: ["consumer"],                    context: "Dare · 2013–14" },
+        { name: "British Film Institute",       roles: ["leo"],      sectors: ["consumer"],                    context: "Leo Burnett · 2010–11" },
+        { name: "Research In Motion",           roles: ["leo"],      sectors: ["tech"],                        context: "Leo Burnett · 2010–11" },
+        { name: "Research Machines (RM)",       roles: ["head"],     sectors: ["tech"],                        context: "Head London · 2014–15" },
+        { name: "AB InBev",                     roles: ["spinach"],  sectors: ["consumer"],                    context: "Spinach · 2011–13" },
+        { name: "SAB Miller",                   roles: ["leo"],      sectors: ["consumer"],                    context: "Leo Burnett · 2010–11" },
+        { name: "Bacardi",                      roles: ["leo"],      sectors: ["consumer"],                    context: "Leo Burnett · 2010–11" },
+        { name: "Lindt",                        roles: ["leo"],      sectors: ["consumer"],                    context: "Leo Burnett · 2010–11" },
+        { name: "Isomorphic Labs",              roles: ["deepmind"], sectors: ["tech"],                        context: "Google DeepMind" },
+        { name: "Vision Express",               roles: ["dare"],     sectors: ["consumer"],                    context: "Dare · 2013–14" },
+        { name: "Debenhams",                    roles: ["sapient"],  sectors: ["consumer"],                    context: "Publicis.Sapient · 2015–18" },
+        { name: "Carnival",                     roles: ["sapient"],  sectors: ["consumer"],                    context: "Publicis.Sapient · 2015–18" },
+        { name: "Miral",                        roles: ["sapient"],  sectors: ["consumer"],                    context: "Publicis.Sapient · 2015–18" },
+        { name: "Qatari Diar",                  roles: ["vccp"],     sectors: ["finance"],                     context: "VCCP Media · 2015" },
+        { name: "Akwa / Aksal",                 roles: ["bcgdv"],    sectors: ["consumer"],                    context: "BCG Digital Ventures · 2019–22" },
+        { name: "WeBuyAnyCar",                  roles: ["spinach"],  sectors: ["tech", "consumer"],            context: "Spinach · 2011–13" },
+        { name: "Chime",                        roles: ["vccp"],     sectors: ["finance"],                     context: "VCCP Media · 2015" }
       ];
 
       const svg = document.getElementById("career-arc");
+      const vennSvg = document.getElementById("sector-venn");
       const expReadout = document.getElementById("exp-readout");
       const clientReadout = document.getElementById("client-readout");
       const clientsList = document.getElementById("clients-list");
@@ -1002,17 +1049,37 @@
       const defaultClientReadout = `${CLIENTS.length} organisations`;
 
       let active = null;       // { kind: "role" | "edu", id: string }
+      let activeSectors = [];  // active sector IDs on Venn
       let pinned = false;      // true when selected by tap/click
       let pinnedClient = null; // client name when selected by tap/click
+      let pinnedSector = null; // sector id when selected by tap/click
       let lastPointerType = "mouse";
       let svgW = 620;
+      let vennNodes = [];
+
+      function updateVennStyles() {
+        const hasSector = activeSectors.length > 0;
+        vennNodes.forEach(({ sector, g, circle, label }) => {
+          const isLit = activeSectors.includes(sector.id);
+          const isMuted = hasSector && !isLit;
+          g.setAttribute("opacity", isMuted ? 0.22 : 1);
+          circle.setAttribute("fill", isLit ? "var(--accent-wash)" : "transparent");
+          circle.setAttribute("stroke", isLit ? "var(--accent)" : "var(--ink)");
+          circle.setAttribute("stroke-opacity", isLit ? 0.62 : 0.34);
+          circle.setAttribute("stroke-width", isLit ? 1.4 : 1.05);
+          label.style.fill = isLit ? "var(--accent)" : "";
+        });
+      }
 
       function clearAll() {
         pinned = false;
         pinnedClient = null;
+        pinnedSector = null;
+        activeSectors = [];
         clientReadout.textContent = defaultClientReadout;
         clientReadout.classList.remove("is-lit");
         highlightItem(null, null, "clear");
+        updateVennStyles();
       }
 
       // Render clients index
@@ -1024,9 +1091,11 @@
 
         li.addEventListener("pointerenter", (e) => {
           if (e.pointerType !== "mouse" || pinned) return;
+          activeSectors = c.sectors.slice();
           clientReadout.textContent = `${c.name} · ${c.context}`;
           clientReadout.classList.add("is-lit");
           highlightItem("role", c.roles[0], "client");
+          updateVennStyles();
         });
 
         li.addEventListener("pointerleave", (e) => {
@@ -1042,6 +1111,8 @@
           }
           pinned = true;
           pinnedClient = c.name;
+          pinnedSector = null;
+          activeSectors = c.sectors.slice();
           clientReadout.textContent = `${c.name} · ${c.context}`;
           clientReadout.classList.add("is-lit");
           clientNodes.forEach(({ node, data }) => {
@@ -1050,6 +1121,7 @@
             node.classList.toggle("is-dimmed", !match);
           });
           highlightItem("role", c.roles[0], "client");
+          updateVennStyles();
         });
 
         clientsList.appendChild(li);
@@ -1234,7 +1306,11 @@
         });
 
         // Cross-highlight matching clients when selecting a role or arch
-        if (source !== "client") {
+        if (source !== "client" && source !== "sector") {
+          activeSectors = [];
+          pinnedSector = null;
+          updateVennStyles();
+
           const matchingCount = kind === "role"
             ? clientNodes.filter((c) => c.data.roles.includes(id)).length
             : 0;
@@ -1255,6 +1331,135 @@
         }
 
         updateArcStyles();
+      }
+
+      // ── Sector Venn Diagram ───────────────────────────────────────────────
+      function highlightSector(sectorId) {
+        if (!sectorId) {
+          clearAll();
+          return;
+        }
+        const sector = SECTORS.find((s) => s.id === sectorId);
+        if (!sector) return;
+
+        // Clear any Experience/Education focus without wiping client highlights
+        highlightItem(null, null, "sector");
+        activeSectors = [sectorId];
+
+        let count = 0;
+        clientNodes.forEach(({ node, data }) => {
+          const match = data.sectors.includes(sectorId);
+          if (match) count++;
+          node.classList.toggle("is-lit", match);
+          node.classList.toggle("is-dimmed", !match);
+        });
+
+        clientReadout.textContent = `${count} client${count > 1 ? "s" : ""} · ${sector.label}`;
+        clientReadout.classList.add("is-lit");
+        updateVennStyles();
+      }
+
+      function findSectorAtPoint(svgX, svgY) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const s of SECTORS) {
+          const dist = Math.hypot(svgX - s.cx, svgY - s.cy);
+          if (dist <= s.r + 10 && dist < bestDist) {
+            bestDist = dist;
+            best = s;
+          }
+        }
+        return best;
+      }
+
+      function buildVenn() {
+        if (!vennSvg) return;
+        vennSvg.innerHTML = "";
+        vennNodes = [];
+
+        SECTORS.forEach((sector) => {
+          const g = el("g", { class: "venn-group", opacity: 1, "data-sector": sector.id });
+
+          const circle = el("circle", {
+            class: "venn-circle",
+            cx: sector.cx,
+            cy: sector.cy,
+            r: sector.r,
+            fill: "transparent",
+            stroke: "var(--ink)",
+            "stroke-opacity": 0.34,
+            "stroke-width": 1.05
+          });
+
+          const label = el("text", {
+            class: "venn-label",
+            x: sector.lx,
+            y: sector.ly,
+            "text-anchor": sector.anchor
+          });
+          label.textContent = sector.label;
+
+          g.appendChild(circle);
+          g.appendChild(label);
+
+          g.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "mouse" || pinned) return;
+            highlightSector(sector.id);
+          });
+
+          g.addEventListener("pointerleave", (e) => {
+            if (e.pointerType !== "mouse" || pinned) return;
+            if (activeSectors.length === 1 && activeSectors[0] === sector.id) {
+              clearAll();
+            }
+          });
+
+          vennSvg.appendChild(g);
+          vennNodes.push({ sector, g, circle, label });
+        });
+
+        updateVennStyles();
+      }
+
+      if (vennSvg) {
+        vennSvg.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          if (activeSectors.length) clearAll();
+        });
+
+        vennSvg.addEventListener("click", (e) => {
+          e.stopPropagation();
+
+          // Direct tap on a sector label picks that sector immediately
+          let hit = null;
+          const labelTarget = e.target.closest(".venn-label");
+          if (labelTarget) {
+            const grp = labelTarget.closest(".venn-group");
+            const sid = grp && grp.getAttribute("data-sector");
+            hit = SECTORS.find((s) => s.id === sid) || null;
+          } else {
+            const rect = vennSvg.getBoundingClientRect();
+            if (rect.width && rect.height) {
+              const svgX = ((e.clientX - rect.left) / rect.width) * 380;
+              const svgY = ((e.clientY - rect.top) / rect.height) * 112;
+              hit = findSectorAtPoint(svgX, svgY);
+            }
+          }
+
+          if (!hit) {
+            clearAll();
+            return;
+          }
+
+          if (pinned && pinnedSector === hit.id) {
+            clearAll();
+          } else {
+            pinned = true;
+            pinnedClient = null;
+            pinnedSector = hit.id;
+            highlightSector(hit.id);
+          }
+        });
       }
 
       // Graph: spatial tap/click + mouse hover-out
@@ -1282,6 +1487,7 @@
         } else {
           pinned = true;
           pinnedClient = null;
+          pinnedSector = null;
           highlightItem(hit.kind, hit.id, "arc");
         }
       });
@@ -1295,7 +1501,7 @@
 
       clientsList.addEventListener("pointerleave", (e) => {
         if (e.pointerType !== "mouse" || pinned) return;
-        if (active) clearAll();
+        if (active || activeSectors.length) clearAll();
       });
 
       expRows.forEach((row) => {
@@ -1315,6 +1521,7 @@
           } else {
             pinned = true;
             pinnedClient = null;
+            pinnedSector = null;
             highlightItem("role", id, "tap");
           }
         });
@@ -1337,6 +1544,7 @@
           } else {
             pinned = true;
             pinnedClient = null;
+            pinnedSector = null;
             highlightItem("edu", id, "tap");
           }
         });
@@ -1350,18 +1558,18 @@
       }, { passive: true });
 
       document.addEventListener("pointerup", (e) => {
-        if (!active || !tapStart) return;
+        if ((!active && !activeSectors.length) || !tapStart) return;
         const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
         tapStart = null;
         if (moved > 12) return; // Ignore scroll gestures
-        if (!e.target.closest("#career-arc, .exp-row, .edu-row, .client-item")) {
+        if (!e.target.closest("#career-arc, #sector-venn, .exp-row, .edu-row, .client-item")) {
           clearAll();
         }
       }, { passive: true });
 
       document.addEventListener("click", (e) => {
-        if (!active) return;
-        if (!e.target.closest("#career-arc, .exp-row, .edu-row, .client-item")) {
+        if (!active && !activeSectors.length) return;
+        if (!e.target.closest("#career-arc, #sector-venn, .exp-row, .edu-row, .client-item")) {
           clearAll();
         }
       });
@@ -1373,6 +1581,7 @@
       }
 
       buildArcs();
+      buildVenn();
     })();
 
     // ── Living ASCII Portrait Hero ───────────────────────────────────────────
