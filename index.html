@@ -104,7 +104,7 @@
     }
 
     .hero-portrait {
-      margin: 0 auto 30px;
+      margin: 0 auto clamp(28px, 6vh, 64px);
       width: min(245px, 68%);
       display: flex;
       justify-content: center;
@@ -558,6 +558,10 @@
         padding: 40px 18px 56px;
       }
 
+      .hero-portrait {
+        margin-bottom: 40px;
+      }
+
       header {
         margin-bottom: 44px;
       }
@@ -601,8 +605,8 @@
       </div>
 
       <p class="intro">
-        Design &amp; Research at Google DeepMind.
-        <span class="intro-muted">Fifteen-plus years across human–AI interaction, product design, UX research, and brand strategy—starting out in <em>fine art</em>.</span>
+        Design &amp; Research at Google DeepMind.<br>
+        <span class="intro-muted">Fifteen-plus years across human–AI interaction, product design, UX research, and brand strategy - starting out in <em>fine art</em>.</span>
       </p>
 
       <nav class="links-row" aria-label="Primary links">
