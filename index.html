@@ -239,6 +239,10 @@
       width: 100%;
       height: 102px;
       overflow: visible;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .arc-group {
@@ -267,6 +271,9 @@
       align-items: baseline;
       padding: 8px 0;
       border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: opacity 0.22s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease;
     }
 
@@ -308,18 +315,24 @@
       right: 8px;
     }
 
-    .exp-row:hover::before,
-    .exp-row:hover::after,
     .exp-row.is-linked::before,
     .exp-row.is-linked::after,
-    .edu-row:hover::before,
-    .edu-row:hover::after,
     .edu-row.is-linked::before,
     .edu-row.is-linked::after {
       opacity: 0.62;
     }
 
-    @media (hover: hover) {
+    .exp-row.is-linked,
+    .edu-row.is-linked {
+      opacity: 1;
+    }
+
+    .exp-row.is-dimmed,
+    .edu-row.is-dimmed {
+      opacity: 0.36;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
       .ledger:hover .exp-row,
       .ledger:hover .edu-row {
         opacity: 0.36;
@@ -330,11 +343,16 @@
       .ledger .edu-row.is-linked {
         opacity: 1;
       }
-    }
-
-    .exp-row.is-dimmed,
-    .edu-row.is-dimmed {
-      opacity: 0.36;
+      .exp-row:hover::before,
+      .exp-row:hover::after,
+      .edu-row:hover::before,
+      .edu-row:hover::after {
+        opacity: 0.62;
+      }
+      .exp-row:hover .exp-org,
+      .edu-row:hover .exp-org {
+        color: var(--accent);
+      }
     }
 
     .exp-dates {
@@ -369,9 +387,7 @@
       color: var(--ink-2);
     }
 
-    .exp-row:hover .exp-org,
     .exp-row.is-linked .exp-org,
-    .edu-row:hover .exp-org,
     .edu-row.is-linked .exp-org {
       color: var(--accent);
     }
@@ -417,16 +433,23 @@
     .client-item {
       font-size: 0.875rem;
       color: var(--ink-2);
-      cursor: default;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: color 0.16s ease, opacity 0.2s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .client-item:hover,
     .client-item.is-lit {
       color: var(--accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .client-item:hover {
+        color: var(--accent);
+      }
     }
 
     .client-item.is-dimmed {
@@ -570,6 +593,11 @@
       .edu-row {
         grid-template-columns: 74px minmax(0, 1fr);
         gap: 6px 12px;
+        padding: 10px 0;
+      }
+
+      .edu-row {
+        padding: 10px 8px;
       }
 
       .exp-dur,
@@ -974,7 +1002,19 @@
 
       const defaultClientReadout = `${CLIENTS.length} organisations`;
 
-      let active = null; // { kind: "role" | "edu", id: string }
+      let active = null;       // { kind: "role" | "edu", id: string }
+      let pinned = false;      // true when selected by tap/click
+      let pinnedClient = null; // client name when selected by tap/click
+      let lastPointerType = "mouse";
+      let svgW = 620;
+
+      function clearAll() {
+        pinned = false;
+        pinnedClient = null;
+        clientReadout.textContent = defaultClientReadout;
+        clientReadout.classList.remove("is-lit");
+        highlightItem(null, null, "clear");
+      }
 
       // Render clients index
       const clientNodes = CLIENTS.map((c) => {
@@ -982,16 +1022,37 @@
         li.className = "client-item";
         li.textContent = c.name;
         li.title = `${c.name} (${c.context})`;
-        li.addEventListener("mouseenter", () => {
+
+        li.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
           clientReadout.textContent = `${c.name} · ${c.context}`;
           clientReadout.classList.add("is-lit");
           highlightItem("role", c.roles[0], "client");
         });
-        li.addEventListener("mouseleave", () => {
-          clientReadout.textContent = defaultClientReadout;
-          clientReadout.classList.remove("is-lit");
-          highlightItem(null, null, "client");
+
+        li.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          clearAll();
         });
+
+        li.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pinned && pinnedClient === c.name) {
+            clearAll();
+            return;
+          }
+          pinned = true;
+          pinnedClient = c.name;
+          clientReadout.textContent = `${c.name} · ${c.context}`;
+          clientReadout.classList.add("is-lit");
+          clientNodes.forEach(({ node, data }) => {
+            const match = data.name === c.name;
+            node.classList.toggle("is-lit", match);
+            node.classList.toggle("is-dimmed", !match);
+          });
+          highlightItem("role", c.roles[0], "client");
+        });
+
         clientsList.appendChild(li);
         return { node: li, data: c };
       });
@@ -1010,18 +1071,50 @@
 
       let arcNodes = [];
 
+      function findArcAtPoint(svgX, svgY) {
+        const wantKind = svgY < BASE_Y ? "role" : "edu";
+        const candidates = arcNodes.filter((n) => n.item.kind === wantKind);
+        if (!candidates.length) return null;
+
+        // First prefer an arch whose horizontal span directly contains the tap X
+        let direct = null;
+        let directDist = Infinity;
+        for (const n of candidates) {
+          if (svgX >= n.x1 && svgX <= n.x2) {
+            const d = Math.abs(svgX - n.midX);
+            if (d < directDist) {
+              directDist = d;
+              direct = n;
+            }
+          }
+        }
+        if (direct) return direct.item;
+
+        // Otherwise snap to the closest arch within a generous thumb-friendly radius
+        let nearest = null;
+        let minDist = Infinity;
+        for (const n of candidates) {
+          const edgeDist = svgX < n.x1 ? n.x1 - svgX : svgX - n.x2;
+          if (edgeDist < minDist) {
+            minDist = edgeDist;
+            nearest = n;
+          }
+        }
+        return nearest && minDist <= 28 ? nearest.item : null;
+      }
+
       function buildArcs() {
         const rect = svg.getBoundingClientRect();
-        const W = Math.max(260, Math.round(rect.width || 620));
-        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svgW = Math.max(260, Math.round(rect.width || 620));
+        svg.setAttribute("viewBox", `0 0 ${svgW} ${H}`);
         svg.innerHTML = "";
         arcNodes = [];
 
-        const xFor = (yr) => PAD + ((yr - MIN_Y) / (MAX_Y - MIN_Y)) * (W - PAD * 2);
+        const xFor = (yr) => PAD + ((yr - MIN_Y) / (MAX_Y - MIN_Y)) * (svgW - PAD * 2);
 
         // Single pure, notch-free horizon line dividing Work (above) & Education (below)
         svg.appendChild(el("line", {
-          x1: PAD, y1: BASE_Y, x2: W - PAD, y2: BASE_Y,
+          x1: PAD, y1: BASE_Y, x2: svgW - PAD, y2: BASE_Y,
           stroke: "var(--rule-strong)", "stroke-width": 1
         }));
 
@@ -1036,6 +1129,7 @@
           const x1 = xFor(item.start);
           const x2 = xFor(item.end);
           const dx = Math.max(6, x2 - x1);
+          const midX = (x1 + x2) / 2;
           const rx = dx / 2;
           const ry = isTop
             ? Math.min(50, Math.max(8, dx * 0.48))
@@ -1069,11 +1163,11 @@
           });
 
           // Clean hit area above or below horizon
-          const hitH = Math.max(20, ry + 6);
+          const hitH = Math.max(28, ry + 10);
           const hitRect = el("rect", {
-            x: x1 - 3,
+            x: x1 - 4,
             y: isTop ? BASE_Y - hitH : BASE_Y,
-            width: dx + 6,
+            width: dx + 8,
             height: hitH,
             fill: "transparent"
           });
@@ -1082,23 +1176,19 @@
           g.appendChild(strokePath);
           g.appendChild(hitRect);
 
-          g.addEventListener("mouseenter", () => highlightItem(item.kind, item.id, "arc"));
-          g.addEventListener("mouseleave", () => {
-            if (active && active.kind === item.kind && active.id === item.id) {
-              highlightItem(null, null, "arc");
-            }
+          g.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "mouse" || pinned) return;
+            highlightItem(item.kind, item.id, "arc");
           });
-          g.addEventListener("click", (e) => {
-            e.stopPropagation();
+          g.addEventListener("pointerleave", (e) => {
+            if (e.pointerType !== "mouse" || pinned) return;
             if (active && active.kind === item.kind && active.id === item.id) {
               highlightItem(null, null, "arc");
-            } else {
-              highlightItem(item.kind, item.id, "arc");
             }
           });
 
           svg.appendChild(g);
-          arcNodes.push({ item, g, fillPath, strokePath, restStroke, restOpacity, restWidth });
+          arcNodes.push({ item, g, fillPath, strokePath, restStroke, restOpacity, restWidth, x1, x2, midX });
         });
 
         updateArcStyles();
@@ -1127,23 +1217,24 @@
         expReadout.textContent = label;
         expReadout.classList.toggle("is-lit", Boolean(label));
 
-        // Sync unified Experience & Education ledger
-        const fromLedger = source === "row" || source === "edu";
+        // Sync unified Experience & Education ledger (for mouse hover from row, CSS :hover styles it;
+        // for taps, graph, or client links, apply explicit .is-linked / .is-dimmed classes)
+        const fromMouseLedger = source === "row" || source === "edu";
         const hasActive = Boolean(kind && id);
 
         expRows.forEach((row) => {
           const match = kind === "role" && row.dataset.role === id;
-          row.classList.toggle("is-linked", !fromLedger && match);
-          row.classList.toggle("is-dimmed", !fromLedger && hasActive && !match);
+          row.classList.toggle("is-linked", !fromMouseLedger && match);
+          row.classList.toggle("is-dimmed", !fromMouseLedger && hasActive && !match);
         });
 
         eduRows.forEach((row) => {
           const match = kind === "edu" && row.dataset.edu === id;
-          row.classList.toggle("is-linked", !fromLedger && match);
-          row.classList.toggle("is-dimmed", !fromLedger && hasActive && !match);
+          row.classList.toggle("is-linked", !fromMouseLedger && match);
+          row.classList.toggle("is-dimmed", !fromMouseLedger && hasActive && !match);
         });
 
-        // Cross-highlight matching clients when hovering a role or top arch
+        // Cross-highlight matching clients when selecting a role or arch
         if (source !== "client") {
           const matchingCount = kind === "role"
             ? clientNodes.filter((c) => c.data.roles.includes(id)).length
@@ -1167,41 +1258,113 @@
         updateArcStyles();
       }
 
-      // Reliable hover-out and click-to-clear guards
-      svg.addEventListener("mouseleave", () => {
-        if (active) highlightItem(null, null, "arc");
-      });
-      svg.addEventListener("click", () => {
+      // Graph: spatial tap/click + mouse hover-out
+      svg.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse" || pinned) return;
         if (active) highlightItem(null, null, "arc");
       });
 
+      svg.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const svgX = ((e.clientX - rect.left) / rect.width) * svgW;
+        const svgY = ((e.clientY - rect.top) / rect.height) * H;
+        const hit = findArcAtPoint(svgX, svgY);
+
+        if (!hit) {
+          clearAll();
+          return;
+        }
+
+        // Toggle off if already selected (either via previous tap or mouse hover)
+        if (active && active.kind === hit.kind && active.id === hit.id) {
+          clearAll();
+        } else {
+          pinned = true;
+          pinnedClient = null;
+          highlightItem(hit.kind, hit.id, "arc");
+        }
+      });
+
+      // Ledger rows: desktop mouse hover + mobile/desktop tap toggle
       const expList = document.getElementById("experience-list");
-      expList.addEventListener("mouseleave", () => {
+      expList.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse" || pinned) return;
         if (active) highlightItem(null, null, "row");
       });
-      clientsList.addEventListener("mouseleave", () => {
-        if (active) {
-          clientReadout.textContent = defaultClientReadout;
-          clientReadout.classList.remove("is-lit");
-          highlightItem(null, null, "client");
-        }
-      });
-      document.addEventListener("click", () => {
-        if (active) {
-          clientReadout.textContent = defaultClientReadout;
-          clientReadout.classList.remove("is-lit");
-          highlightItem(null, null, "clear");
-        }
+
+      clientsList.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse" || pinned) return;
+        if (active) clearAll();
       });
 
       expRows.forEach((row) => {
-        row.addEventListener("mouseenter", () => highlightItem("role", row.dataset.role, "row"));
-        row.addEventListener("mouseleave", () => highlightItem(null, null, "row"));
+        const id = row.dataset.role;
+        row.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          highlightItem("role", id, "row");
+        });
+        row.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          highlightItem(null, null, "row");
+        });
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pinned && active && active.kind === "role" && active.id === id) {
+            clearAll();
+          } else {
+            pinned = true;
+            pinnedClient = null;
+            highlightItem("role", id, "tap");
+          }
+        });
       });
 
       eduRows.forEach((row) => {
-        row.addEventListener("mouseenter", () => highlightItem("edu", row.dataset.edu, "edu"));
-        row.addEventListener("mouseleave", () => highlightItem(null, null, "edu"));
+        const id = row.dataset.edu;
+        row.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          highlightItem("edu", id, "edu");
+        });
+        row.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse" || pinned) return;
+          highlightItem(null, null, "edu");
+        });
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pinned && active && active.kind === "edu" && active.id === id) {
+            clearAll();
+          } else {
+            pinned = true;
+            pinnedClient = null;
+            highlightItem("edu", id, "tap");
+          }
+        });
+      });
+
+      // Scroll-safe tap-outside dismissal (works reliably on iOS Safari & Android Chrome)
+      let tapStart = null;
+      document.addEventListener("pointerdown", (e) => {
+        lastPointerType = e.pointerType || "mouse";
+        tapStart = { x: e.clientX, y: e.clientY };
+      }, { passive: true });
+
+      document.addEventListener("pointerup", (e) => {
+        if (!active || !tapStart) return;
+        const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        tapStart = null;
+        if (moved > 12) return; // Ignore scroll gestures
+        if (!e.target.closest("#career-arc, .exp-row, .edu-row, .client-item")) {
+          clearAll();
+        }
+      }, { passive: true });
+
+      document.addEventListener("click", (e) => {
+        if (!active) return;
+        if (!e.target.closest("#career-arc, .exp-row, .edu-row, .client-item")) {
+          clearAll();
+        }
       });
 
       if (typeof ResizeObserver !== "undefined") {
